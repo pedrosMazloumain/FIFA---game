@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>⚽ FIFA National Team Battle</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="loadingScreen">
+    <div class="loader-content">
+      <div class="loader-ball"></div>
+      <div class="loader-text">Loading...</div>
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+    </div>
+  </div>
+
+  <div id="mainMenu" class="screen hidden">
+    <div class="menu-container">
+      <h1 class="game-title"><span class="title-icon">⚽</span><span>FIFA<br>National Battle</span></h1>
+      <div class="menu-buttons">
+        <button class="menu-btn primary" id="playBtn">🎮 Quick Match</button>
+        <button class="menu-btn secondary" id="tournamentBtn">🏆 Tournament</button>
+        <button class="menu-btn accent" id="penaltyBtn">🥅 Penalty Shootout</button>
+      </div>
+      <div class="menu-footer">
+        <button class="icon-btn" id="menuSoundBtn" title="Toggle Sound">🔊</button>
+        <button class="icon-btn" id="menuFSBtn" title="Fullscreen">⛶</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal hidden">
+    <div class="modal-backdrop" id="settingsBackdrop"></div>
+    <div class="modal-content glass">
+      <button class="modal-close" id="closeSettingsBtn">✕</button>
+      <h2 class="modal-title">⚽ Match Settings</h2>
+      <div class="settings-columns">
+        <div class="team-select-area">
+          <h3>Home Team</h3>
+          <div class="team-cards" id="team1Cards"></div>
+        </div>
+        <div class="vs-badge">VS</div>
+        <div class="team-select-area">
+          <h3>Away Team</h3>
+          <div class="team-cards" id="team2Cards"></div>
+        </div>
+      </div>
+      <div class="match-options">
+        <div class="opt">
+          <label>⏱ Duration (s)</label>
+          <input type="number" id="matchTime" value="60" min="10" max="300">
+        </div>
+        <div class="opt">
+          <label>🥅 Goal Limit</label>
+          <input type="number" id="maxGoals" value="5" min="1" max="20">
+        </div>
+        <div class="opt">
+          <label>🔄 Arena Speed</label>
+          <input type="range" id="rotationSpeed" min="1" max="10" value="5">
+          <span class="range-val" id="speedVal">5</span>
+        </div>
+        <div class="opt">
+          <label>🏟️ Stadium</label>
+          <select id="stadiumTheme">
+            <option value="classic">Classic</option>
+            <option value="night">Night</option>
+            <option value="sunset">Sunset</option>
+            <option value="neon">Neon</option>
+          </select>
+        </div>
+      </div>
+      <button class="start-btn" id="startMatchBtn"><span>⚽ START MATCH</span></button>
+    </div>
+  </div>
+
+  <div id="gameUI" class="hidden">
+    <div id="scoreboard" class="glass">
+      <div class="sb-team left">
+        <img class="sb-logo" id="sbLogo1" src="" alt="">
+        <span class="sb-name" id="sbName1">Team 1</span>
+      </div>
+      <div class="sb-center">
+        <span class="sb-score" id="sbScore1">0</span>
+        <span class="sb-sep">:</span>
+        <span class="sb-score" id="sbScore2">0</span>
+      </div>
+      <div class="sb-team right">
+        <span class="sb-name" id="sbName2">Team 2</span>
+        <img class="sb-logo" id="sbLogo2" src="" alt="">
+      </div>
+      <div class="sb-timer-wrap"><span id="sbTimer">60</span></div>
+    </div>
+    <div id="canvasWrap">
+      <canvas id="gameCanvas"></canvas>
+    </div>
+    <div id="gameControls">
+      <button class="ctrl-btn" id="pauseBtn" title="Pause (P)">⏸</button>
+      <button class="ctrl-btn" id="soundToggle" title="Sound (M)">🔊</button>
+      <button class="ctrl-btn" id="fsBtn" title="Fullscreen (F)">⛶</button>
+    </div>
+    <div id="gameMessage" class="hidden"></div>
+  </div>
+
+  <div id="countdownOverlay" class="overlay hidden">
+    <div class="countdown-num" id="countdownNum">3</div>
+  </div>
+
+  <div id="goalOverlay" class="overlay hidden">
+    <div class="goal-content">
+      <div class="goal-text">GOAL!!</div>
+      <img class="goal-logo" id="goalLogo" src="" alt="">
+      <div class="goal-team" id="goalTeamName"></div>
+      <div class="goal-score-display" id="goalScoreDisplay"></div>
+    </div>
+  </div>
+
+  <div id="pauseOverlay" class="overlay hidden">
+    <div class="pause-panel glass">
+      <h2>⏸ Paused</h2>
+      <button class="pause-btn" id="resumeBtn">▶ Resume</button>
+      <button class="pause-btn" id="restartBtn">🔄 Restart</button>
+      <button class="pause-btn" id="exitMenuBtn">🏠 Main Menu</button>
+    </div>
+  </div>
+
+  <div id="endOverlay" class="overlay hidden">
+    <div class="end-panel glass">
+      <div class="end-header">🏆 Match Finished!</div>
+      <img class="end-logo" id="endLogo" src="" alt="">
+      <div class="end-winner" id="endWinner"></div>
+      <div class="end-score" id="endScore"></div>
+      <div class="end-stats" id="endStats"></div>
+      <div class="end-buttons">
+        <button class="end-btn primary" id="playAgainBtn">🔄 Play Again</button>
+        <button class="end-btn secondary" id="backMenuBtn">🏠 Main Menu</button>
+      </div>
+    </div>
+  </div>
+
+  <canvas id="confettiCanvas" class="confetti-layer hidden"></canvas>
+
+  <div id="tournamentOverlay" class="overlay hidden">
+    <div class="tournament-panel glass">
+      <h2>🏆 Tournament</h2>
+      <div id="bracketDisplay"></div>
+      <div class="tournament-buttons">
+        <button class="end-btn primary" id="nextMatchBtn">Next Match ⚽</button>
+        <button class="end-btn secondary" id="exitTournamentBtn">Exit</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="penaltyOverlay" class="overlay hidden">
+    <div class="penalty-panel glass">
+      <h2>🥅 Penalty Shootout</h2>
+      <div class="penalty-display">
+        <div class="pen-side">
+          <img class="pen-logo" id="penLogo1" src="" alt="">
+          <span class="pen-name" id="penName1"></span>
+          <div class="pen-kicks" id="penKicks1"></div>
+          <div class="pen-score-num" id="penScore1">0</div>
+        </div>
+        <div class="pen-vs">VS</div>
+        <div class="pen-side">
+          <img class="pen-logo" id="penLogo2" src="" alt="">
+          <span class="pen-name" id="penName2"></span>
+          <div class="pen-kicks" id="penKicks2"></div>
+          <div class="pen-score-num" id="penScore2">0</div>
+        </div>
+      </div>
+      <button class="end-btn primary" id="penShootBtn">⚽ Shoot</button>
+      <button class="end-btn secondary" id="penExitBtn">🏠 Menu</button>
+    </div>
+  </div>
+
+  <div id="toastContainer"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
